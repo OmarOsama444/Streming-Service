@@ -52,7 +52,7 @@ namespace Persistence.Services
                 startInfo.ArgumentList.Add($"[v{i}out]");
 
                 startInfo.ArgumentList.Add("-map");
-                startInfo.ArgumentList.Add("0:a:0");
+                startInfo.ArgumentList.Add("0:a:0?");
             }
 
             // H.264 video
@@ -118,19 +118,10 @@ namespace Persistence.Services
 
             // Segment filenames
             startInfo.ArgumentList.Add("-hls_segment_filename");
-            startInfo.ArgumentList.Add(
-                Path.Combine(
-                    "hls",
-                    "%v",
-                    "segment%03d.m4s"));
+            startInfo.ArgumentList.Add("hls/%v/segment%03d.m4s");
 
             // Individual playlists
-            startInfo.ArgumentList.Add(
-                Path.Combine(
-                    "hls",
-                    "%v",
-                    "playlist.m3u8"));
-
+            startInfo.ArgumentList.Add("hls/%v/playlist.m3u8");
             using var process = new Process
             {
                 StartInfo = startInfo
