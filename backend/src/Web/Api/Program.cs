@@ -1,5 +1,4 @@
 using Application;
-using Infrastructure;
 using Persistence;
 using Api.Middleware;
 using Api.Extensions;
@@ -39,7 +38,6 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddControllers();
 builder.Services.AddApplication();
 builder.Services.AddPersistence(builder.Configuration);
-builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 var app = builder.Build();
 app.UseStaticFiles();

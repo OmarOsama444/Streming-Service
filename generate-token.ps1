@@ -1,6 +1,6 @@
 $expires = [DateTimeOffset]::UtcNow.AddHours(1).ToUnixTimeSeconds()
 
-$videoId = "563a03da-c083-44f8-9230-6774777a5567"
+$videoId = "82eac1c9-713c-4b5e-a6f1-3599a1fdd812"
 $secret = "my-long-secret"
 
 $baseUrl = "http://localhost:8080/videos/segments/$videoId/hls/master.m3u8"

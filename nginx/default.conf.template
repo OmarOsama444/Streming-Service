@@ -26,6 +26,16 @@ server {
 
     server_name _;
 
+    location /api/ {
+        proxy_pass http://api:8080/api/;
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 
     location /videos/ {
 
@@ -35,7 +45,7 @@ server {
 
         secure_link $arg_token,$arg_expires;
 
-        secure_link_md5 "$secure_link_expires$video_id ${VIDEO_SIGNING_SECRET}";
+        secure_link_md5 "$secure_link_expires$video_id ${Video__Signing__Secret}";
 
 
         # Invalid signature

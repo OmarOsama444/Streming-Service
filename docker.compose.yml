@@ -21,17 +21,17 @@ services:
     container_name: ngix
     ports:
       - "8080:80"
-    environment:
-      VIDEO_SIGNING_SECRET: ${VIDEO_SIGNING_SECRET}
     volumes:
       # NGINX template
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       # Persistent NGINX cache
       - ./containers/nginx/cache:/var/cache/nginx
+    env_file:
+      - .env
 
   minio:
     image: minio/minio:latest
-    container_name: trpr.minio
+    container_name: minio
     ports:
       - "9000:9000" # API
       - "9001:9001" # Web Console
@@ -49,5 +49,3 @@ services:
     container_name: api
     env_file:
       - .env
-    ports:
-      - "5000:8080"
