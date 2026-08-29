@@ -21,12 +21,9 @@ namespace Persistence.Services
             startInfo.ArgumentList.Add("-v");
             startInfo.ArgumentList.Add("error");
 
-            startInfo.ArgumentList.Add("-select_streams");
-            startInfo.ArgumentList.Add("v:0");
-
             startInfo.ArgumentList.Add("-show_entries");
             startInfo.ArgumentList.Add(
-                "stream=width,height,r_frame_rate");
+                "stream=codec_type,width,height,r_frame_rate");
 
             startInfo.ArgumentList.Add(
                 "-show_entries");
@@ -66,13 +63,15 @@ namespace Persistence.Services
             // Deserialize JSON here
             // and return MediaInfo
             var response = JsonConvert.DeserializeObject<VideoMetadata>(output);
-            var stream = response!.Streams.First();
-            var frameRateParts = stream.FrameRate.Split('/');
+            var videoStream = response!.Streams.First(x => x.CodecType == "video");
+            var audioStream = response!.Streams.FirstOrDefault(x => x.CodecType == "audio");
+            var frameRateParts = videoStream.FrameRate.Split('/');
             return new MediaInfo(
-                Width: stream.Width,
-                Height: stream.Height,
+                Width: videoStream.Width,
+                Height: videoStream.Height,
                 FrameRate: double.Parse(frameRateParts[0]) / double.Parse(frameRateParts[1]),
-                Duration: double.Parse(response.Format.Duration)
+                Duration: double.Parse(response.Format.Duration),
+                HasAudio: audioStream != null
             );
         }
     }

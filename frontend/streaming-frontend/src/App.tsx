@@ -4,10 +4,12 @@ import VideoPlayer from './components/VideoPlayer';
 function App() {
 
   return (
+
     <div className="min-h-screen bg-gray-900 p-8">
-      <VideoPlayer src="http://localhost:9000/videos/segments/5d1de400-e95d-409b-b4eb-36c960f46b5d/hls/master.m3u8" />
+      <VideoPlayer src="http://localhost:8080/videos/segments/563a03da-c083-44f8-9230-6774777a5567/hls/master.m3u8?expires=1787992773&token=TXNxG5BVJRO7gy5R67H8dQ" />
     </div>
   )
+
 }
 
 export default App

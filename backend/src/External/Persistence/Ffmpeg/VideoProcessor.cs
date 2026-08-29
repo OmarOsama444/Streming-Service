@@ -49,13 +49,14 @@ namespace Persistence.Services
                     cancellationToken);
 
                 // 3. Choose qualities
-                var renditions = RenditionSelector
+                var (hasAudio, renditions) = RenditionSelector
                     .Select(mediaInfo);
 
                 // 4. Run FFmpeg
                 await FFmpegProcessor.GenerateHlsAsync(
                     workingDirectory,
                     video.ObjectName,
+                    hasAudio,
                     renditions,
                     cancellationToken);
 

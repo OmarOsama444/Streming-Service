@@ -24,6 +24,7 @@ namespace Persistence.Services
         public static async Task GenerateHlsAsync(
             string workingDirectory,
             string objectName,
+            bool hasAudio,
             IReadOnlyList<Rendition> renditions,
             CancellationToken cancellationToken)
         {
@@ -51,8 +52,11 @@ namespace Persistence.Services
                 startInfo.ArgumentList.Add("-map");
                 startInfo.ArgumentList.Add($"[v{i}out]");
 
-                startInfo.ArgumentList.Add("-map");
-                startInfo.ArgumentList.Add("0:a:0?");
+                if (hasAudio)
+                {
+                    startInfo.ArgumentList.Add("-map");
+                    startInfo.ArgumentList.Add("0:a:0?");
+                }
             }
 
             // H.264 video
@@ -70,9 +74,12 @@ namespace Persistence.Services
                 startInfo.ArgumentList.Add(
                     $"{renditions[i].VideoBitrate}k");
 
-                startInfo.ArgumentList.Add($"-b:a:{i}");
-                startInfo.ArgumentList.Add(
-                    $"{renditions[i].AudioBitrate}k");
+                if (hasAudio)
+                {
+                    startInfo.ArgumentList.Add($"-b:a:{i}");
+                    startInfo.ArgumentList.Add(
+                        $"{renditions[i].AudioBitrate}k");
+                }
             }
 
             // GOP / keyframe settings.
@@ -103,11 +110,17 @@ namespace Persistence.Services
             startInfo.ArgumentList.Add("-hls_flags");
             startInfo.ArgumentList.Add("independent_segments");
 
-            var streamMap = string.Join(
+            var streamMap =
+                hasAudio ? string.Join(
                 " ",
                 renditions.Select(
                     (_, i) =>
-                        $"v:{i},a:{i},name:{renditions[i].Name}"));
+                        $"v:{i},a:{i},name:{renditions[i].Name}"))
+                        : string.Join(
+                " ",
+                renditions.Select(
+                    (_, i) =>
+                        $"v:{i},name:{renditions[i].Name}"));
 
             startInfo.ArgumentList.Add("-var_stream_map");
             startInfo.ArgumentList.Add(streamMap);

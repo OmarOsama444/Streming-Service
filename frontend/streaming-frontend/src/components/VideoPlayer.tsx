@@ -23,8 +23,22 @@ export default function VideoPlayer({ src, poster }: VideoPlayerProps) {
         if (!video) return;
 
         if (Hls.isSupported()) {
+            const sourceUrl = new URL(src);
+            const queryString = sourceUrl.search;
             const hls = new Hls({
                 enableWorker: true,
+                xhrSetup: (xhr, url) => {
+                    const requestUrl = new URL(url);
+
+                    // Don't duplicate the query parameters
+                    if (!requestUrl.search) {
+                        xhr.open(
+                            "GET",
+                            `${url}${queryString}`,
+                            true
+                        );
+                    }
+                },
             });
             hlsRef.current = hls;
 

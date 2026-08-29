@@ -11,12 +11,12 @@ namespace Persistence.Services
             new("240p",   240,  400,  64)
         ];
 
-        public static IReadOnlyList<Rendition> Select(
+        public static (bool, IReadOnlyList<Rendition>) Select(
             MediaInfo media)
         {
-            return Available
+            return (media.HasAudio, Available
                 .Where(x => x.Height <= media.Height)
-                .ToList();
+                .ToList());
         }
     }
 }

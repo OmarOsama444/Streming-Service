@@ -1,0 +1,80 @@
+# ==========================================
+# Video cache
+# ==========================================
+
+proxy_cache_path /var/cache/nginx/videos
+levels=1:2
+keys_zone=video_cache:100m
+max_size=10g
+inactive=1h
+use_temp_path=off;
+
+
+# ==========================================
+# Extract video ID from URI
+# ==========================================
+map $uri $video_id {
+    default "";
+
+    ~^/videos/segments/([^/]+)/hls/ $1;
+}
+
+
+server {
+
+    listen 80;
+
+    server_name _;
+
+
+    location /videos/ {
+
+        # ======================================
+        # Signed URL authentication
+        # ======================================
+
+        secure_link $arg_token,$arg_expires;
+
+        secure_link_md5 "$secure_link_expires$video_id ${VIDEO_SIGNING_SECRET}";
+
+
+        # Invalid signature
+        if ($secure_link = "") {
+            return 401;
+        }
+
+        # Expired signature
+        if ($secure_link = "0") {
+            return 401;
+        }
+
+
+        # ======================================
+        # Cache
+        # ======================================
+        proxy_cache video_cache;
+
+        # Do NOT include token/expires.
+        # Different signed URLs will use the same cache entry.
+
+        proxy_cache_key "$scheme$host$uri";
+
+        proxy_cache_valid 200 1h;
+
+
+        # ======================================
+        # MinIO
+        # ======================================
+        proxy_pass http://minio:9000/videos/;
+
+        proxy_set_header Host $host;
+
+        proxy_set_header X-Real-IP $remote_addr;
+
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        proxy_buffering on;
+
+        proxy_redirect off;
+    }
+}
